@@ -10,6 +10,8 @@ Changelog
     * :bug:`58` Fixed test failure on OSX
 
 
+* :bug:`-` Corrected the correlation sign, the hedging term and the beta function in the Mudchanatongsuk OU model.
+
 * :release:`1.0.0 <2024-05-10>`
 * :support:`93` Add poetry package manager for dependency management.
 

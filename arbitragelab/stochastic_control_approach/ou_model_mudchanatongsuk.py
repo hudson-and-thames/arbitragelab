@@ -139,7 +139,7 @@ class OUModelMudchanatongsuk:
         # Calculating the final optimal portfolio weights
         h = (1 / (1 - self.gamma)) * (beta_t + 2 * np.multiply(x, alpha_t)
                                       - self.k * (x - self.theta) / self.eta ** 2
-                                      + self.rho * self.theta / self.eta + 0.5)
+                                      + self.rho * self.sigma / self.eta + 0.5)
 
         return h
 
@@ -193,7 +193,9 @@ class OUModelMudchanatongsuk:
         # The equation for calculation of beta is split into two parts
         left_calc = 1/(2 * (self.eta ** 2) * ((1 - sqrt_gamma) - (1 + sqrt_gamma) * exp_calc))
 
-        right_calc = self.gamma * sqrt_gamma * (self.eta ** 2 + 2 * self.rho * self.sigma * self.eta) * ((1 - exp_calc) ** 2) - \
+        # In the squared term, equation (25) in the paper prints exp(2k(T-t)/sqrt(1-gamma)). That beta doesn't solve
+        # equation (22). With exp(k(T-t)/sqrt(1-gamma)), the square root of exp_calc, it does
+        right_calc = self.gamma * sqrt_gamma * (self.eta ** 2 + 2 * self.rho * self.sigma * self.eta) * ((1 - np.sqrt(exp_calc)) ** 2) - \
                      self.gamma * (self.eta ** 2 + 2 * self.rho * self.sigma * self.eta + 2 * self.k * self.theta) * (1 - exp_calc)
 
         return left_calc * right_calc
@@ -246,10 +248,11 @@ class OUModelMudchanatongsuk:
         # Setting y as given in Appendix
         y = np.array([X, S])
 
-        # Calculating matrix as given in equation (41) in the paper
+        # Calculating matrix as given in equation (41) in the paper, which prints exp(k * dt) in the covariance.
+        # The covariance of the spread and the log price is rho * eta * sigma * (1 - exp(-k * dt)) / k
         matrix = np.zeros((2, 2))
         matrix[0, 0] = (eta ** 2) * (1 - np.exp(-2 * k * dt)) / (2 * k)
-        matrix[0, 1] = rho * eta * sigma * (1 - np.exp(k * dt)) / k
+        matrix[0, 1] = rho * eta * sigma * (1 - np.exp(-k * dt)) / k
         matrix[1, 0] = matrix[0, 1]
         matrix[1, 1] = sigma ** 2 * dt
 
